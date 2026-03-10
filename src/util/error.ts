@@ -1,4 +1,4 @@
-import * as _ from './underscore'
+import { range, padStart } from './underscore'
 import { Token } from '../tokens/token'
 import { Template } from '../template/template'
 
@@ -110,15 +110,14 @@ function mkContext (token: Token) {
   const begin = Math.max(line - 2, 1)
   const end = Math.min(line + 3, lines.length)
 
-  const context = _
-    .range(begin, end + 1)
+  const context = range(begin, end + 1)
     .map(lineNumber => {
       const rowIndicator = (lineNumber === line) ? '>> ' : '   '
-      const num = _.padStart(String(lineNumber), String(end).length)
+      const num = padStart(String(lineNumber), String(end).length)
       let text = `${rowIndicator}${num}| `
 
       const colIndicator = lineNumber === line
-        ? '\n' + _.padStart('^', col + text.length)
+        ? '\n' + padStart('^', col + text.length)
         : ''
 
       text += lines[lineNumber - 1]
