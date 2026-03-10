@@ -8,15 +8,10 @@ const OneMinute = 60000
  * RFC2822: https://datatracker.ietf.org/doc/html/rfc2822#section-3.3
  */
 const TIMEZONE_PATTERN = /([zZ]|([+-])(\d{2}):?(\d{2}))$/
-const monthNames = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-  'September', 'October', 'November', 'December'
-]
-const monthNamesShort = monthNames.map(name => name.slice(0, 3))
-const dayNames = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
-]
-const dayNamesShort = dayNames.map(name => name.slice(0, 3))
+const monthNames = 'January February March April May June July August September October November December'.split(' ')
+const monthNamesShort = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+const dayNames = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ')
+const dayNamesShort = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ')
 
 /**
  * A date implementation with timezone info, just like Ruby date

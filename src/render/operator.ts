@@ -9,29 +9,21 @@ export type BinaryOperatorHandler = (lhs: any, rhs: any, ctx: Context) => boolea
 export type OperatorHandler = UnaryOperatorHandler | BinaryOperatorHandler;
 export type Operators = Record<string, OperatorHandler>
 
+function cmp (lOp: string, rOp: string, fallback: (l: any, r: any) => boolean): BinaryOperatorHandler {
+  return (l: any, r: any) => {
+    if (isComparable(l)) return l[lOp](r)
+    if (isComparable(r)) return r[rOp](l)
+    return fallback(toValue(l), toValue(r))
+  }
+}
+
 export const defaultOperators: Operators = {
   '==': equals,
   '!=': (l: any, r: any) => !equals(l, r),
-  '>': (l: any, r: any) => {
-    if (isComparable(l)) return l.gt(r)
-    if (isComparable(r)) return r.lt(l)
-    return toValue(l) > toValue(r)
-  },
-  '<': (l: any, r: any) => {
-    if (isComparable(l)) return l.lt(r)
-    if (isComparable(r)) return r.gt(l)
-    return toValue(l) < toValue(r)
-  },
-  '>=': (l: any, r: any) => {
-    if (isComparable(l)) return l.geq(r)
-    if (isComparable(r)) return r.leq(l)
-    return toValue(l) >= toValue(r)
-  },
-  '<=': (l: any, r: any) => {
-    if (isComparable(l)) return l.leq(r)
-    if (isComparable(r)) return r.geq(l)
-    return toValue(l) <= toValue(r)
-  },
+  '>': cmp('gt', 'lt', (l, r) => l > r),
+  '<': cmp('lt', 'gt', (l, r) => l < r),
+  '>=': cmp('geq', 'leq', (l, r) => l >= r),
+  '<=': cmp('leq', 'geq', (l, r) => l <= r),
   'contains': (l: any, r: any) => {
     l = toValue(l)
     if (isArray(l)) return l.some((i) => equals(i, r))

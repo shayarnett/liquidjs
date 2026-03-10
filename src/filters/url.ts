@@ -31,21 +31,7 @@ export function slugify (str: string, mode: keyof typeof rSlugifyReplacers = 'de
   return cased ? str : str.toLowerCase()
 }
 
+const accentMap: Record<string, string> = { æ: 'ae', ß: 'ss', œ: 'oe', þ: 'th', ẞ: 'SS', Œ: 'OE', Þ: 'TH', ð: 'd', ø: 'o' }
 function removeAccents (str: string): string {
-  return str.replace(/[àáâãäå]/g, 'a')
-    .replace(/[æ]/g, 'ae')
-    .replace(/[ç]/g, 'c')
-    .replace(/[èéêë]/g, 'e')
-    .replace(/[ìíîï]/g, 'i')
-    .replace(/[ð]/g, 'd')
-    .replace(/[ñ]/g, 'n')
-    .replace(/[òóôõöø]/g, 'o')
-    .replace(/[ùúûü]/g, 'u')
-    .replace(/[ýÿ]/g, 'y')
-    .replace(/[ß]/g, 'ss')
-    .replace(/[œ]/g, 'oe')
-    .replace(/[þ]/g, 'th')
-    .replace(/[ẞ]/g, 'SS')
-    .replace(/[Œ]/g, 'OE')
-    .replace(/[Þ]/g, 'TH')
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[æßœþẞŒÞðø]/g, m => accentMap[m])
 }

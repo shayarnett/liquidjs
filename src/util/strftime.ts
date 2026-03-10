@@ -48,21 +48,9 @@ function century (d: LiquidDate) {
 }
 
 // default to 0
-const padWidths = {
-  d: 2,
-  e: 2,
-  H: 2,
-  I: 2,
-  j: 3,
-  k: 2,
-  l: 2,
-  L: 3,
-  m: 2,
-  M: 2,
-  S: 2,
-  U: 2,
-  W: 2
-}
+const padWidths: Record<string, number> = {}
+for (const c of 'deHIklmMSUW') padWidths[c] = 2
+padWidths.j = padWidths.L = 3
 
 const padSpaceChars = new Set('aAbBceklpP')
 
@@ -138,7 +126,7 @@ function format (d: LiquidDate, match: RegExpExecArray) {
   for (const flag of flagStr) flags[flag] = true
   let ret = String(convert(d, { flags, width, modifier }))
   let padChar = padSpaceChars.has(conversion) ? ' ' : '0'
-  let padWidth = width || padWidths[conversion] || 0
+  let padWidth: number = +(width || padWidths[conversion] || 0)
   if (flags['^']) ret = ret.toUpperCase()
   else if (flags['#']) ret = changeCase(ret)
   if (flags['_']) padChar = ' '

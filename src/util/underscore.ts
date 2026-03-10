@@ -88,8 +88,7 @@ export function isUndefined (value: any): boolean {
 }
 
 export function isArray (value: any): value is any[] {
-  // be compatible with IE 8
-  return toString.call(value) === '[object Array]'
+  return Array.isArray(value)
 }
 
 export function isArrayLike (value: any): value is any[] {
@@ -194,9 +193,7 @@ export function argumentsToNumber<F extends (...args: any) => any, T> (fn: F) {
   return function (this: T, ...args: Parameters<F>) { return fn.call(this, ...args.map(toNumber)) }
 }
 
-export function escapeRegExp (text: string) {
-  return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
-}
+export const escapeRegExp = escapeRegex
 
 /** Return an array containing unique elements from _array_. Works with nested arrays and objects. */
 export function * strictUniq<T> (array: Array<T>): Generator<T> {

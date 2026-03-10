@@ -13,10 +13,9 @@
 import { FilterImpl } from '../template'
 import { assert, escapeRegExp, stringify } from '../util'
 
-const rCJKWord = /[\u4E00-\u9FFF\uF900-\uFAFF\u3400-\u4DBF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF]/gu
-
-// Word boundary followed by word characters (for detecting words)
-const rNonCJKWord = /[^\u4E00-\u9FFF\uF900-\uFAFF\u3400-\u4DBF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF\s]+/gu
+const CJK = '\u4E00-\u9FFF\uF900-\uFAFF\u3400-\u4DBF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF'
+const rCJKWord = new RegExp('[' + CJK + ']', 'gu')
+const rNonCJKWord = new RegExp('[^' + CJK + '\\s]+', 'gu')
 
 export function append (this: FilterImpl, v: string, arg: string) {
   assert(arguments.length === 2, 'append expect 2 arguments')
