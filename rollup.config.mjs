@@ -1,4 +1,5 @@
 import { uglify } from 'rollup-plugin-uglify'
+import terser from '@rollup/plugin-terser'
 import typescript from 'rollup-plugin-typescript2'
 import replace from 'rollup-plugin-replace'
 import versionInjector from 'rollup-plugin-version-injector'
@@ -13,7 +14,8 @@ const banner = `/*
  * Released under the MIT License.
  */`
 const treeshake = {
-  propertyReadSideEffects: false
+  propertyReadSideEffects: false,
+  moduleSideEffects: false
 }
 const tsconfig = (target) => ({
   check: true,
@@ -101,7 +103,51 @@ const browserEsm = {
     replace(browserFS),
     replace(browserBase64),
     replace(browserStream),
-    typescript(tsconfig('es6'))
+    typescript(tsconfig('ES2020'))
+  ],
+  treeshake,
+  input
+}
+
+const browserEsmMin = {
+  output: [{
+    file: 'dist/liquid.browser.min.mjs',
+    format: 'esm',
+    sourcemap,
+    banner
+  }],
+  external: ['path', 'fs'],
+  plugins: [
+    versionInjection,
+    replace(browserFS),
+    replace(browserBase64),
+    replace(browserStream),
+    typescript(tsconfig('ES2020')),
+    terser({
+      ecma: 2020,
+      module: true,
+      compress: {
+        passes: 3,
+        toplevel: true,
+        reduce_funcs: true,
+        reduce_vars: true,
+        collapse_vars: true,
+        join_vars: true,
+        hoist_funs: true,
+        unsafe_arrows: true,
+        unsafe_methods: true,
+        pure_getters: true,
+        unsafe_comps: true,
+        unsafe_proto: true,
+        sequences: false,
+        inline: 0,
+        hoist_vars: true
+      },
+      mangle: {
+        toplevel: true,
+        module: true
+      }
+    })
   ],
   treeshake,
   input
@@ -139,8 +185,30 @@ const browserMin = {
     replace(browserFS),
     replace(browserBase64),
     replace(browserStream),
-    typescript(tsconfig('es5')),
-    uglify()
+    typescript(tsconfig('ES2020')),
+    terser({
+      ecma: 2020,
+      compress: {
+        passes: 3,
+        toplevel: true,
+        reduce_funcs: true,
+        reduce_vars: true,
+        collapse_vars: true,
+        join_vars: true,
+        hoist_funs: true,
+        unsafe_arrows: true,
+        unsafe_methods: true,
+        pure_getters: true,
+        unsafe_comps: true,
+        unsafe_proto: true,
+        sequences: false,
+        inline: 0,
+        hoist_vars: true
+      },
+      mangle: {
+        toplevel: true
+      }
+    })
   ],
   treeshake,
   input
@@ -152,6 +220,6 @@ if (env.includes('cjs')) bundles.push(nodeCjs)
 if (env.includes('esm')) bundles.push(nodeEsm, browserEsm)
 if (env.includes('umd')) bundles.push(browserUmd)
 if (env.includes('min')) bundles.push(browserMin)
-if (bundles.length === 0) bundles.push(nodeCjs, nodeEsm, browserEsm, browserUmd, browserMin)
+if (bundles.length === 0) bundles.push(nodeCjs, nodeEsm, browserEsm, browserEsmMin, browserUmd, browserMin)
 
 export default bundles
