@@ -1,6 +1,5 @@
 import { getPerformance } from '../util/performance'
 import { Drop } from '../drop/drop'
-import { __assign } from 'tslib'
 import { NormalizedFullOptions, defaultOptions, RenderOptions } from '../liquid-options'
 import { Scope } from './scope'
 import { hasOwnProperty, isArray, isNil, isUndefined, isString, isFunction, toLiquid, InternalUndefinedVariableError, toValueSync, isObject, Limiter, toValue } from '../util'
@@ -62,7 +61,7 @@ export class Context {
   }
   public getAll () {
     return [this.globals, this.environments, ...this.scopes]
-      .reduce((ctx, val) => __assign(ctx, val), {})
+      .reduce((ctx, val) => Object.assign(ctx, val), {})
   }
   /**
    * @deprecated use `_get()` or `getSync()` instead

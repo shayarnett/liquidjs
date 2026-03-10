@@ -1,7 +1,7 @@
-import { __assign } from 'tslib'
 import { ForloopDrop } from '../drop'
 import { isString, isValueToken, toEnumerable } from '../util'
-import { TopLevelToken, assert, Liquid, Token, Template, evalQuotedToken, TypeGuards, Tokenizer, evalToken, Hash, Emitter, TagToken, Context, Tag } from '..'
+import { TopLevelToken, assert, Liquid, Token, Template, evalQuotedToken, Tokenizer, evalToken, Hash, Emitter, TagToken, Context, Tag } from '..'
+import { isQuotedToken, isHTMLToken } from '../util/type-guards'
 import { Parser } from '../parser'
 import { Argument, Arguments, PartialScope } from '../template'
 
@@ -55,7 +55,7 @@ export default class extends Tag {
 
     const childCtx = ctx.spawn()
     const scope = childCtx.bottom()
-    __assign(scope, yield hash.render(ctx))
+    Object.assign(scope, yield hash.render(ctx))
     if (this['with']) {
       const { value, alias } = this['with']
       scope[alias || filepath] = yield evalToken(value, ctx)
@@ -144,7 +144,7 @@ export function parseFilePath (tokenizer: Tokenizer, liquid: Liquid, parser: Par
     const file = tokenizer.readValue()
     tokenizer.assert(file, 'illegal file path')
     if (file!.getText() === 'none') return
-    if (TypeGuards.isQuotedToken(file)) {
+    if (isQuotedToken(file)) {
       // for filenames like "files/{{file}}", eval as liquid template
       const templates = parser.parse(evalQuotedToken(file))
       return optimize(templates)
@@ -158,7 +158,7 @@ export function parseFilePath (tokenizer: Tokenizer, liquid: Liquid, parser: Par
 
 function optimize (templates: Template[]): string | Template[] {
   // for filenames like "files/file.liquid", extract the string directly
-  if (templates.length === 1 && TypeGuards.isHTMLToken(templates[0].token)) return templates[0].token.getContent()
+  if (templates.length === 1 && isHTMLToken(templates[0].token)) return templates[0].token.getContent()
   return templates
 }
 
