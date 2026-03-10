@@ -141,73 +141,74 @@ export class Liquid {
 
   /** Return an array of all variables without their properties. */
   public async variables (template: string | Template[], options: StaticAnalysisOptions = {}): Promise<string[]> {
-    const analysis = await analyze(isString(template) ? this.parse(template) : template, options)
-    return Object.keys(analysis.variables)
+    return extractKeys(await this._analyze(template, options), 'variables')
   }
 
   /** Return an array of all variables without their properties. */
   public variablesSync (template: string | Template[], options: StaticAnalysisOptions = {}): string[] {
-    const analysis = analyzeSync(isString(template) ? this.parse(template) : template, options)
-    return Object.keys(analysis.variables)
+    return extractKeys(this._analyzeSync(template, options), 'variables')
   }
 
   /** Return an array of all variables including their properties/paths. */
   public async fullVariables (template: string | Template[], options: StaticAnalysisOptions = {}): Promise<string[]> {
-    const analysis = await analyze(isString(template) ? this.parse(template) : template, options)
-    return Array.from(new Set(Object.values(analysis.variables).flatMap((a) => a.map((v) => String(v)))))
+    return extractFull(await this._analyze(template, options), 'variables')
   }
 
   /** Return an array of all variables including their properties/paths. */
   public fullVariablesSync (template: string | Template[], options: StaticAnalysisOptions = {}): string[] {
-    const analysis = analyzeSync(isString(template) ? this.parse(template) : template, options)
-    return Array.from(new Set(Object.values(analysis.variables).flatMap((a) => a.map((v) => String(v)))))
+    return extractFull(this._analyzeSync(template, options), 'variables')
   }
 
   /** Return an array of all variables, each as an array of properties/segments. */
   public async variableSegments (template: string | Template[], options: StaticAnalysisOptions = {}): Promise<Array<SegmentArray>> {
-    const analysis = await analyze(isString(template) ? this.parse(template) : template, options)
-    return Array.from(strictUniq(Object.values(analysis.variables).flatMap((a) => a.map((v) => v.toArray()))))
+    return extractSegments(await this._analyze(template, options), 'variables')
   }
 
   /** Return an array of all variables, each as an array of properties/segments. */
   public variableSegmentsSync (template: string | Template[], options: StaticAnalysisOptions = {}): Array<SegmentArray> {
-    const analysis = analyzeSync(isString(template) ? this.parse(template) : template, options)
-    return Array.from(strictUniq(Object.values(analysis.variables).flatMap((a) => a.map((v) => v.toArray()))))
+    return extractSegments(this._analyzeSync(template, options), 'variables')
   }
 
   /** Return an array of all expected context variables without their properties. */
   public async globalVariables (template: string | Template[], options: StaticAnalysisOptions = {}): Promise<string[]> {
-    const analysis = await analyze(isString(template) ? this.parse(template) : template, options)
-    return Object.keys(analysis.globals)
+    return extractKeys(await this._analyze(template, options), 'globals')
   }
 
   /** Return an array of all expected context variables without their properties. */
   public globalVariablesSync (template: string | Template[], options: StaticAnalysisOptions = {}): string[] {
-    const analysis = analyzeSync(isString(template) ? this.parse(template) : template, options)
-    return Object.keys(analysis.globals)
+    return extractKeys(this._analyzeSync(template, options), 'globals')
   }
 
   /** Return an array of all expected context variables including their properties/paths. */
   public async globalFullVariables (template: string | Template[], options: StaticAnalysisOptions = {}): Promise<string[]> {
-    const analysis = await analyze(isString(template) ? this.parse(template) : template, options)
-    return Array.from(new Set(Object.values(analysis.globals).flatMap((a) => a.map((v) => String(v)))))
+    return extractFull(await this._analyze(template, options), 'globals')
   }
 
   /** Return an array of all expected context variables including their properties/paths. */
   public globalFullVariablesSync (template: string | Template[], options: StaticAnalysisOptions = {}): string[] {
-    const analysis = analyzeSync(isString(template) ? this.parse(template) : template, options)
-    return Array.from(new Set(Object.values(analysis.globals).flatMap((a) => a.map((v) => String(v)))))
+    return extractFull(this._analyzeSync(template, options), 'globals')
   }
 
   /** Return an array of all expected context variables, each as an array of properties/segments. */
   public async globalVariableSegments (template: string | Template[], options: StaticAnalysisOptions = {}): Promise<Array<SegmentArray>> {
-    const analysis = await analyze(isString(template) ? this.parse(template) : template, options)
-    return Array.from(strictUniq(Object.values(analysis.globals).flatMap((a) => a.map((v) => v.toArray()))))
+    return extractSegments(await this._analyze(template, options), 'globals')
   }
 
   /** Return an array of all expected context variables, each as an array of properties/segments. */
   public globalVariableSegmentsSync (template: string | Template[], options: StaticAnalysisOptions = {}): Array<SegmentArray> {
-    const analysis = analyzeSync(isString(template) ? this.parse(template) : template, options)
-    return Array.from(strictUniq(Object.values(analysis.globals).flatMap((a) => a.map((v) => v.toArray()))))
+    return extractSegments(this._analyzeSync(template, options), 'globals')
+  }
+
+  private _analyze (template: string | Template[], options: StaticAnalysisOptions): Promise<StaticAnalysis> {
+    return analyze(isString(template) ? this.parse(template) : template, options)
+  }
+
+  private _analyzeSync (template: string | Template[], options: StaticAnalysisOptions): StaticAnalysis {
+    return analyzeSync(isString(template) ? this.parse(template) : template, options)
   }
 }
+
+type AnalysisField = 'variables' | 'globals'
+function extractKeys (a: StaticAnalysis, field: AnalysisField): string[] { return Object.keys(a[field]) }
+function extractFull (a: StaticAnalysis, field: AnalysisField): string[] { return Array.from(new Set(Object.values(a[field]).flatMap(v => v.map(String)))) }
+function extractSegments (a: StaticAnalysis, field: AnalysisField): SegmentArray[] { return Array.from(strictUniq(Object.values(a[field]).flatMap(v => v.map(x => x.toArray())))) }
